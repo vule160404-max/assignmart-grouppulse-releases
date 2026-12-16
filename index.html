@@ -435,6 +435,18 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
         <label class="chk-row"><input type="checkbox" id="bhSmartPriority" checked> Ưu tiên quét dày nhóm nóng (giãn nhóm vắng, săn khách nhanh gấp 2–3 lần)</label>
         <label class="chk-row"><input type="checkbox" id="bhBlockMedia"> Chặn ảnh/video nặng để nhẹ RAM (tự nhả khi gửi ảnh)</label>
 
+        <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px">
+          <label class="chk-row" style="font-weight:600;color:#92400E"><input type="checkbox" id="hlEnabled" onchange="toggleHotLeadBox()"> 🔥 Bật Radar "Khách Nóng" (bắn thẻ SĐT / Zalo / từ khóa gấp về Telegram)</label>
+          <div id="hlOptsBox" style="display:none;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;margin-top:6px">
+            <label class="chk-row" style="margin-top:0"><input type="checkbox" id="hlPhone" checked> Tự bắt bài chứa SĐT / Zalo (09x, 08x, 07x, 05x, 03x, +84...)</label>
+            <label class="chk-row"><input type="checkbox" id="hlSnippet" checked> Kèm trích đoạn nhu cầu bài viết</label>
+            <label class="fld" style="margin-top:4px">Từ khóa nóng (cách nhau dấu phẩy)</label>
+            <input type="text" id="hlKeywords" placeholder="gấp, deadline, cần ngay, báo giá, ib, inbox, zalo, sđt...">
+            <div style="font-size:11.5px;color:#92400E;margin-top:6px">Gửi tự động về Telegram qua Bot @AssignMart_bot kèm SĐT bóc sẵn, nút mở Zalo & mở thẳng bài viết FB.</div>
+            <button class="btn-sec btn-sm w-full" style="margin-top:7px" onclick="testRemoteHotLead(this)">🧪 Gửi thử 1 thẻ Khách Nóng về Telegram</button>
+          </div>
+        </div>
+
         <button class="btn-primary w-full" style="margin-top:8px" onclick="saveBehaviorAndKeywords(this)">💾 Lưu cài đặt & bộ lọc từ khóa</button>
       </div>
     </div>
@@ -1095,6 +1107,13 @@ async function loadStreamDetail() {
     document.getElementById('bhSmartPriority').checked = bh.smartPriorityPolling !== false;
     document.getElementById('bhBlockMedia').checked = bh.blockMedia !== false;
 
+    const hl = d.hotLead || {};
+    document.getElementById('hlEnabled').checked = !!hl.enabled;
+    document.getElementById('hlPhone').checked = hl.detectPhone !== false;
+    document.getElementById('hlSnippet').checked = hl.includeSnippet !== false;
+    document.getElementById('hlKeywords').value = Array.isArray(hl.keywords) ? hl.keywords.join(', ') : 'gấp, deadline, cần ngay, báo giá, ib, inbox, zalo, sđt, liên hệ, làm gấp';
+    toggleHotLeadBox();
+
     const vsel = document.getElementById('varSel');
     const prevVi = vsel.value;
     const vars = d.variants || [];
@@ -1503,6 +1522,17 @@ async function triggerRemotePostNow(btnEl) {
   await apiAct('trigger_post_now', { index: idx, job_index: pi }, btnEl);
 }
 
+function toggleHotLeadBox() {
+  const on = !!document.getElementById('hlEnabled')?.checked;
+  const box = document.getElementById('hlOptsBox');
+  if (box) box.style.display = on ? 'block' : 'none';
+}
+
+async function testRemoteHotLead(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  await apiAct('test_hot_lead', { index: idx }, btnEl);
+}
+
 async function saveBehaviorAndKeywords(btnEl) {
   const idx = Number(document.getElementById('cfgStreamSel').value || 0);
   await apiAct('save_settings', {
@@ -1521,6 +1551,12 @@ async function saveBehaviorAndKeywords(btnEl) {
     strictKeywordOnly: document.getElementById('kwStrict').checked,
     smartPriorityPolling: document.getElementById('bhSmartPriority').checked,
     blockMedia: document.getElementById('bhBlockMedia').checked,
+    hotLead: {
+      enabled: document.getElementById('hlEnabled').checked,
+      detectPhone: document.getElementById('hlPhone').checked,
+      includeSnippet: document.getElementById('hlSnippet').checked,
+      keywords: document.getElementById('hlKeywords').value,
+    },
   }, btnEl);
 }
 
