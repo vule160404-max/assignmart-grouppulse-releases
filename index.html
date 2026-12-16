@@ -221,6 +221,7 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
           <span>Máy tính: <b id="pcName">—</b></span>
           <span>Đã nhớ chống trùng: <b id="remTotal">0 bài</b></span>
         </div>
+        <div id="pacingLiveBanner" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11.5px;color:#1e40af;display:none"></div>
       </div>
 
       <div id="streamsList"></div>
@@ -439,6 +440,29 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
 
     <!-- VIEW 5: SYSTEM & UPDATE -->
     <div id="view-sys" class="view">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px">🤝 Điều phối Cmt đa luồng (Chống quét khi chạy nhiều TK)</h3>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:6px">Tự chia nhịp xen kẽ giữa các tài khoản để không bao giờ bắn nhiều bình luận cùng 1 lúc trên cùng IP, nhưng vẫn giữ quét nhóm song song tốc độ tối đa.</div>
+        <label class="chk-row"><input type="checkbox" id="pacEnabled" checked> Bật điều phối giãn nhịp giữa các tài khoản</label>
+        <label class="chk-row"><input type="checkbox" id="pacAuto" checked> Tự chia đều nhịp tối ưu theo số TK đang chạy (khuyên dùng)</label>
+        <div class="grid-3" style="margin-top:6px">
+          <div>
+            <label class="fld" style="margin-top:0">Giãn tối thiểu (s)</label>
+            <input type="number" id="pacMin" min="8" max="180" value="18">
+          </div>
+          <div>
+            <label class="fld" style="margin-top:0">Giãn tối đa (s)</label>
+            <input type="number" id="pacMax" min="12" max="240" value="30">
+          </div>
+          <div>
+            <label class="fld" style="margin-top:0">Tránh trùng nhóm (s)</label>
+            <input type="number" id="pacSameGrp" min="0" max="900" value="120">
+          </div>
+        </div>
+        <div id="pacEffectiveHint" style="font-size:11.5px;color:var(--blue);margin-top:6px"></div>
+        <button class="btn-primary w-full" style="margin-top:8px" onclick="savePacingSettings(this)">💾 Lưu điều phối đa luồng</button>
+      </div>
+
       <div class="card">
         <h3 class="card-title" style="margin-bottom:6px">🔔 Thông báo đẩy (Telegram / Webhook)</h3>
         <div style="font-size:12px;color:var(--sub);margin-bottom:6px">Báo tức thì khi bắt được khách mới (kèm link mở thẳng bài FB chốt đơn) hoặc khi nick gặp Checkpoint / chạm giới hạn.</div>
@@ -776,6 +800,39 @@ async function refreshAll(forceLogs = false) {
       document.getElementById('ntfTgToken').value = d.notifications.telegramBotToken || '';
       document.getElementById('ntfTgChat').value = d.notifications.telegramChatId || '';
       document.getElementById('ntfWebhook').value = d.notifications.webhookUrl || '';
+    }
+    if (d.pacing) {
+      const p = d.pacing;
+      if (!window._pacHydrated || activeTab !== 'sys') {
+        window._pacHydrated = true;
+        document.getElementById('pacEnabled').checked = p.enabled !== false;
+        document.getElementById('pacAuto').checked = p.autoAdaptive !== false;
+        document.getElementById('pacMin').value = p.minGapSec ?? 18;
+        document.getElementById('pacMax').value = p.maxGapSec ?? 30;
+        document.getElementById('pacSameGrp').value = p.sameGroupGapSec ?? 120;
+      }
+      const modeLbl = p.autoAdaptive ? `Tự chia nhịp (${p.effectiveMinSec}–${p.effectiveMaxSec}s)` : `Thủ công (${p.effectiveMinSec}–${p.effectiveMaxSec}s)`;
+      const hintEl = document.getElementById('pacEffectiveHint');
+      if (hintEl) {
+        hintEl.textContent = p.enabled
+          ? `Nhịp đang áp dụng: ${modeLbl} · Tránh trùng nhóm: ${p.sameGroupGapSec}s · Đã điều phối: ${p.totalCoordinatedWaits || 0} lần`
+          : 'Đang tắt — các tài khoản sẽ tự bình luận độc lập.';
+      }
+      const ban = document.getElementById('pacingLiveBanner');
+      if (ban) {
+        if (!p.enabled) {
+          ban.style.display = 'none';
+        } else {
+          ban.style.display = 'block';
+          let liveTxt = `🤝 Điều phối đa luồng: <b>${esc(modeLbl)}</b> · Tránh trùng nhóm <b>${p.sameGroupGapSec}s</b>`;
+          if (p.activeStreamName) {
+            liveTxt += ` · <span style="color:#047857;font-weight:700">Đang gửi: ${esc(p.activeStreamName)}</span>`;
+          } else if ((p.nextSlotInSec || 0) > 0 && (p.runningStreams || 0) >= 2) {
+            liveTxt += ` · Nhịp kế sau <b>${p.nextSlotInSec}s</b>`;
+          }
+          ban.innerHTML = liveTxt;
+        }
+      }
     }
 
     renderStreamsCards(d.streams || []);
@@ -1316,6 +1373,16 @@ async function downloadLeadsCsv(btnEl) {
   } finally {
     if (btnEl) btnEl.disabled = false;
   }
+}
+
+async function savePacingSettings(btnEl) {
+  await apiAct('save_pacing', {
+    enabled: document.getElementById('pacEnabled').checked,
+    autoAdaptive: document.getElementById('pacAuto').checked,
+    minGapSec: Number(document.getElementById('pacMin').value || 18),
+    maxGapSec: Number(document.getElementById('pacMax').value || 30),
+    sameGroupGapSec: Number(document.getElementById('pacSameGrp').value || 120),
+  }, btnEl);
 }
 
 async function saveNotifySettings(btnEl) {
