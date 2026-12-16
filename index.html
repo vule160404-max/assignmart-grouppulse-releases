@@ -247,7 +247,10 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
       <div class="card">
         <div class="card-hdr">
           <h3 class="card-title">Khách đã bình luận gần đây</h3>
-          <span class="pill pill-blue" id="leadCntBadge">0 bài</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="pill pill-blue" id="leadCntBadge">0 bài</span>
+            <button class="btn-success btn-sm" onclick="downloadLeadsCsv(this)">📥 Xuất CSV</button>
+          </div>
         </div>
         <input type="text" id="leadSearch" placeholder="Tìm khách, tên nhóm, nội dung..." oninput="renderRecentLeads((STATE&&STATE.recentHistory)||[])" style="margin-bottom:8px">
         <div id="recentLeads" style="font-size:12.5px;color:var(--sub)">Chưa có dữ liệu.</div>
@@ -322,7 +325,21 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
         <label class="fld">Nội dung bình luận (hỗ trợ {author}, {group} và {A|B})</label>
         <textarea id="varContent" rows="4"></textarea>
         <div style="font-size:11.5px;color:var(--muted);margin:6px 0" id="varImgInfo"></div>
+        <img id="varImgPreview" style="display:none;max-width:100%;max-height:150px;border-radius:8px;border:1px solid var(--border);margin-bottom:7px;object-fit:contain;background:#F8FAFC">
+        <input type="file" id="varImgFile" accept="image/*" style="display:none" onchange="onUploadVariantImage(this)">
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn-sec btn-sm" id="btnVarImgPick" onclick="document.getElementById('varImgFile').click()">📷 Chọn / Đổi ảnh từ ĐT</button>
+          <button class="btn-sec btn-sm" onclick="clearRemoteVariantImage(this)">🗑 Xóa ảnh mẫu</button>
+        </div>
         <button class="btn-success w-full" onclick="saveCurrentVariant(this)">💾 Lưu mẫu bình luận này</button>
+      </div>
+
+      <!-- KEYWORD ROUTING TESTER -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px">🧪 Thử bài khách (Kiểm tra khớp mẫu nào)</h3>
+        <textarea id="kwTestTxt" rows="2" placeholder="Dán thử nội dung 1 bài viết khách hàng để kiểm tra xem tool sẽ chọn mẫu nào..."></textarea>
+        <button class="btn-sec btn-sm w-full" style="margin-top:6px" onclick="runRemoteKeywordTest(this)">Kiểm tra khớp mẫu ngay</button>
+        <div id="kwTestResult" style="display:none;margin-top:7px;padding:8px 10px;border-radius:8px;font-size:12.5px"></div>
       </div>
 
       <!-- SCHEDULED AUTO-POST -->
@@ -359,6 +376,11 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
         <label class="fld">Nội dung bài đăng lên nhóm (hỗ trợ {group} và {A|B})</label>
         <textarea id="pjContent" rows="4"></textarea>
         <div style="font-size:11.5px;color:var(--muted);margin:6px 0" id="pjImgInfo"></div>
+        <input type="file" id="pjImgFile" accept="image/*" multiple style="display:none" onchange="onUploadPostImages(this)">
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn-sec btn-sm" id="btnPjImgPick" onclick="document.getElementById('pjImgFile').click()">📷 Thêm ảnh bài đăng</button>
+          <button class="btn-sec btn-sm" onclick="clearRemotePostImages(this)">🗑 Xóa hết ảnh</button>
+        </div>
         <div class="grid-2">
           <button class="btn-primary" onclick="saveRemotePostJob(this)">💾 Lưu lịch đăng</button>
           <button class="btn-warn" onclick="triggerRemotePostNow(this)">🚀 Đăng ngay đợt này</button>
@@ -407,6 +429,7 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
         <input type="text" id="kwExc" placeholder="VD: nhận làm, tuyển ctv...">
 
         <label class="chk-row"><input type="checkbox" id="kwStrict"> Chỉ bình luận khi khớp từ khóa (tắt mẫu dự phòng chung)</label>
+        <label class="chk-row"><input type="checkbox" id="bhSmartPriority" checked> Ưu tiên quét dày nhóm nóng (giãn nhóm vắng, săn khách nhanh gấp 2–3 lần)</label>
         <label class="chk-row"><input type="checkbox" id="bhBlockMedia"> Chặn ảnh/video nặng để nhẹ RAM (tự nhả khi gửi ảnh)</label>
 
         <button class="btn-primary w-full" style="margin-top:8px" onclick="saveBehaviorAndKeywords(this)">💾 Lưu cài đặt & bộ lọc từ khóa</button>
@@ -415,6 +438,24 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
 
     <!-- VIEW 5: SYSTEM & UPDATE -->
     <div id="view-sys" class="view">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px">🔔 Thông báo đẩy (Telegram / Webhook)</h3>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:6px">Báo tức thì khi bắt được khách mới (kèm link mở thẳng bài FB chốt đơn) hoặc khi nick gặp Checkpoint / chạm giới hạn.</div>
+        <label class="chk-row"><input type="checkbox" id="ntfEnabled"> Bật gửi thông báo tự động</label>
+        <label class="chk-row"><input type="checkbox" id="ntfOnLead" checked> Báo ngay khi Cmt trúng khách mới</label>
+        <label class="chk-row"><input type="checkbox" id="ntfOnAlert" checked> Báo ngay khi lỗi / Checkpoint / chạm giới hạn</label>
+        <label class="fld">Telegram Bot Token (tùy chọn)</label>
+        <input type="text" id="ntfTgToken" placeholder="VD: 123456:ABC-DEF...">
+        <label class="fld">Telegram Chat ID (tùy chọn)</label>
+        <input type="text" id="ntfTgChat" placeholder="VD: 987654321 hoặc -100...">
+        <label class="fld">Webhook URL (Discord / Lark / Zalo Bot / n8n — tùy chọn)</label>
+        <input type="text" id="ntfWebhook" placeholder="https://...">
+        <div class="grid-2" style="margin-top:9px">
+          <button class="btn-primary" onclick="saveNotifySettings(this)">💾 Lưu thông báo</button>
+          <button class="btn-sec" onclick="testNotifySettings(this)">📨 Gửi thử</button>
+        </div>
+      </div>
+
       <div class="card">
         <h3 class="card-title" style="margin-bottom:8px">Cập nhật phiên bản mới từ xa</h3>
         <div id="updStatus" style="font-size:13px;color:var(--sub);margin-bottom:10px">Kiểm tra & nâng cấp bản mới trực tiếp cho máy tính từ điện thoại.</div>
@@ -726,6 +767,15 @@ async function refreshAll(forceLogs = false) {
     if (DEVICE_ID) {
       document.getElementById('sysConnInfo').innerHTML = `Mã máy cố định: <b>${esc(DEVICE_ID)}</b>. Link này giữ nguyên vĩnh viễn kể cả khi Wi-Fi rớt rồi nối lại hoặc sau khi cập nhật phần mềm.`;
     }
+    if (d.notifications && (!window._ntfHydrated || activeTab !== 'sys')) {
+      window._ntfHydrated = true;
+      document.getElementById('ntfEnabled').checked = !!d.notifications.enabled;
+      document.getElementById('ntfOnLead').checked = d.notifications.notifyOnLead !== false;
+      document.getElementById('ntfOnAlert').checked = d.notifications.notifyOnAlert !== false;
+      document.getElementById('ntfTgToken').value = d.notifications.telegramBotToken || '';
+      document.getElementById('ntfTgChat').value = d.notifications.telegramChatId || '';
+      document.getElementById('ntfWebhook').value = d.notifications.webhookUrl || '';
+    }
 
     renderStreamsCards(d.streams || []);
     populateStreamSelects(d.streams || []);
@@ -751,6 +801,10 @@ function renderStreamsCards(streams) {
     const visTxt = s.chromeVisible ? '🙈 Ẩn Chrome' : '👁 Hiện Chrome';
     const lastTxt = s.lastLogText ? esc(s.lastLogText) : 'Chưa có nhật ký mới cho tài khoản này.';
     const lastCls = 'lv-' + esc(s.lastLogLevel || 'info');
+    const ps = s.prioritySummary || {};
+    const heatHtml = (ps.hot || ps.warm || ps.cold)
+      ? `<div style="font-size:11.5px;color:var(--sub);margin-bottom:7px;display:flex;gap:10px;flex-wrap:wrap"><span>🔥 Nhóm nóng: <b>${ps.hot || 0}</b></span><span>🟡 Bình thường: <b>${ps.warm || 0}</b></span><span>❄️ Nhóm vắng: <b>${ps.cold || 0}</b></span></div>`
+      : '';
     return `
       <div class="card">
         <div class="card-hdr">
@@ -765,6 +819,7 @@ function renderStreamsCards(streams) {
           <div class="metric"><div class="metric-lbl">Tab Pool</div><div class="metric-val">${esc(s.pool)} tab</div></div>
           <div class="metric"><div class="metric-lbl">Cửa sổ</div><div class="metric-val">${s.chromeVisible ? 'Đang hiện' : 'Ẩn ngầm'}</div></div>
         </div>
+        ${heatHtml}
         <div class="last-log-box ${lastCls}">${lastTxt}</div>
         <div class="grid-3" style="margin-bottom:7px">
           ${runBtn}
@@ -927,6 +982,7 @@ async function loadStreamDetail() {
     document.getElementById('kwInc').value = (kw.includeKeywords || []).join(', ');
     document.getElementById('kwExc').value = (kw.excludeKeywords || []).join(', ');
     document.getElementById('kwStrict').checked = !!kw.strictKeywordOnly;
+    document.getElementById('bhSmartPriority').checked = bh.smartPriorityPolling !== false;
     document.getElementById('bhBlockMedia').checked = bh.blockMedia !== false;
 
     const vsel = document.getElementById('varSel');
@@ -1007,6 +1063,34 @@ async function stopRemoteJoin(btnEl) {
   await apiAct('stop_join_remote', { index: idx }, btnEl);
 }
 
+let _previewObjUrl = null;
+async function loadMediaPreviewImg(relPath) {
+  const imgEl = document.getElementById('varImgPreview');
+  if (_previewObjUrl) {
+    try { URL.revokeObjectURL(_previewObjUrl); } catch (e) {}
+    _previewObjUrl = null;
+  }
+  if (!relPath) {
+    imgEl.style.display = 'none';
+    imgEl.src = '';
+    return;
+  }
+  try {
+    const tok = getSavedToken();
+    const r = await fetch(getApiBase() + '/api/media?path=' + encodeURIComponent(relPath), {
+      headers: { 'Bypass-Tunnel-Reminder': 'true', ...(tok ? { 'Authorization': 'Bearer ' + tok } : {}) },
+      credentials: IS_GH_SHELL ? 'omit' : 'same-origin',
+    });
+    if (!r.ok) { imgEl.style.display = 'none'; return; }
+    const blob = await r.blob();
+    _previewObjUrl = URL.createObjectURL(blob);
+    imgEl.src = _previewObjUrl;
+    imgEl.style.display = 'block';
+  } catch (e) {
+    imgEl.style.display = 'none';
+  }
+}
+
 function renderSelectedVariant() {
   if (!DETAIL || !(DETAIL.variants || []).length) return;
   const vi = Number(document.getElementById('varSel').value || 0);
@@ -1016,7 +1100,202 @@ function renderSelectedVariant() {
   document.getElementById('varLabel').value = v.label || '';
   document.getElementById('varMatchKw').value = Array.isArray(v.matchKeywords) ? v.matchKeywords.join(', ') : (v.matchKeywords || '');
   document.getElementById('varContent').value = v.content || '';
-  document.getElementById('varImgInfo').textContent = v.imagePath ? ('🖼 Đang đính kèm ảnh trên PC: ' + v.imagePath.split(/[\\/]/).pop()) : 'Chưa đính kèm ảnh (chọn file ảnh trực tiếp trên PC nếu cần).';
+  document.getElementById('varImgInfo').textContent = v.imagePath ? ('🖼 Đang đính kèm: ' + v.imagePath.split(/[\\/]/).pop()) : 'Chưa đính kèm ảnh (bấm nút bên dưới để tải ảnh từ điện thoại).';
+  loadMediaPreviewImg(v.imagePath || '');
+}
+
+function compressImageForUpload(file, maxDim = 1400) {
+  return new Promise((resolve, reject) => {
+    const isGif = /\.gif$/i.test(file.name) || file.type === 'image/gif';
+    if (isGif || file.size <= 350000) {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const res = String(fr.result || '');
+        resolve({ base64: res.split(',')[1] || '', filename: file.name || 'image.jpg' });
+      };
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+      return;
+    }
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        URL.revokeObjectURL(objUrl);
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (Math.max(w, h) > maxDim) {
+          const sc = maxDim / Math.max(w, h);
+          w = Math.max(1, Math.round(w * sc));
+          h = Math.max(1, Math.round(h * sc));
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+        const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+        resolve({ base64: dataUrl.split(',')[1] || '', filename: baseName });
+      } catch (err) {
+        reject(err);
+      }
+    };
+    img.onerror = (err) => { URL.revokeObjectURL(objUrl); reject(err); };
+    img.src = objUrl;
+  });
+}
+
+async function onUploadVariantImage(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  inputEl.value = '';
+  if (!file || !DETAIL) return;
+  const btn = document.getElementById('btnVarImgPick');
+  if (btn) btn.disabled = true;
+  _actionInFlight = true;
+  showToast('⏳ Đang tối ưu & tải ảnh lên máy tính...');
+  try {
+    const { base64, filename } = await compressImageForUpload(file, 1400);
+    const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+    const vi = Number(document.getElementById('varSel').value || 0);
+    const r = await apiFetch('/api/upload_media', {
+      method: 'POST',
+      timeoutMs: 35000,
+      body: JSON.stringify({ target: 'variant', index: idx, item_index: vi, filename, dataBase64: base64 }),
+    });
+    showToast((r.ok ? '✅ ' : '⚠️ ') + (r.message || 'Đã cập nhật ảnh mẫu!'), !r.ok);
+    _actionInFlight = false;
+    await loadStreamDetail();
+  } catch (e) {
+    if (e.message !== 'AUTH_REQUIRED') showToast('❌ Không tải được ảnh lên máy tính.', true);
+  } finally {
+    _actionInFlight = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function clearRemoteVariantImage(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const vi = Number(document.getElementById('varSel').value || 0);
+  await apiAct('clear_variant_image', { index: idx, variant_index: vi }, btnEl);
+}
+
+async function onUploadPostImages(inputEl) {
+  const files = Array.from(inputEl.files || []);
+  inputEl.value = '';
+  if (!files.length || !DETAIL) return;
+  const btn = document.getElementById('btnPjImgPick');
+  if (btn) btn.disabled = true;
+  _actionInFlight = true;
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const pi = Number(document.getElementById('postJobSel').value || 0);
+  let okCnt = 0;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      showToast(`⏳ Đang tải ảnh ${i + 1}/${files.length} lên máy tính...`);
+      const { base64, filename } = await compressImageForUpload(files[i], 1400);
+      const r = await apiFetch('/api/upload_media', {
+        method: 'POST',
+        timeoutMs: 35000,
+        body: JSON.stringify({ target: 'post_job', index: idx, item_index: pi, filename, dataBase64: base64 }),
+      });
+      if (r && r.ok) okCnt += 1;
+    }
+    showToast(`✅ Đã thêm ${okCnt}/${files.length} ảnh vào lịch đăng!`);
+    _actionInFlight = false;
+    await loadStreamDetail();
+  } catch (e) {
+    if (e.message !== 'AUTH_REQUIRED') showToast('❌ Lỗi tải ảnh lên máy tính.', true);
+  } finally {
+    _actionInFlight = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function clearRemotePostImages(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const pi = Number(document.getElementById('postJobSel').value || 0);
+  await apiAct('clear_post_images', { index: idx, job_index: pi }, btnEl);
+}
+
+async function runRemoteKeywordTest(btnEl) {
+  const txt = (document.getElementById('kwTestTxt').value || '').trim();
+  const box = document.getElementById('kwTestResult');
+  if (!txt) { showToast('⚠️ Hãy nhập thử nội dung 1 bài viết khách hàng', true); return; }
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  if (btnEl) btnEl.disabled = true;
+  try {
+    const r = await apiFetch('/api/action', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'test_keyword_routing', index: idx, text: txt }),
+    });
+    box.style.display = 'block';
+    if (r.matched) {
+      box.style.background = 'var(--green-soft)';
+      box.style.color = 'var(--green)';
+      box.innerHTML = `<b>✅ Sẽ bình luận:</b> ${esc(r.reason)}<br>Mẫu được chọn: <b>${esc((r.variants || []).join(', '))}</b>`;
+    } else {
+      box.style.background = 'var(--amber-soft)';
+      box.style.color = 'var(--amber)';
+      box.innerHTML = `<b>⏭ Bỏ qua bài này:</b> ${esc(r.reason || 'Không khớp điều kiện')}`;
+    }
+  } catch (e) {
+    if (e.message !== 'AUTH_REQUIRED') showToast('❌ Không kiểm tra được lúc này.', true);
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+async function downloadLeadsCsv(btnEl) {
+  if (btnEl) btnEl.disabled = true;
+  showToast('⏳ Đang xuất danh sách khách ra CSV...');
+  try {
+    const q = (document.getElementById('leadSearch').value || '').trim();
+    const tok = getSavedToken();
+    const r = await fetch(getApiBase() + '/api/export_csv?q=' + encodeURIComponent(q), {
+      headers: { 'Bypass-Tunnel-Reminder': 'true', ...(tok ? { 'Authorization': 'Bearer ' + tok } : {}) },
+      credentials: IS_GH_SHELL ? 'omit' : 'same-origin',
+    });
+    if (!r.ok) throw new Error('HTTP_' + r.status);
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = 'grouppulse-leads-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('✅ Đã tải file CSV danh sách khách!');
+  } catch (e) {
+    showToast('❌ Không xuất được CSV lúc này.', true);
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+async function saveNotifySettings(btnEl) {
+  await apiAct('save_notifications', {
+    enabled: document.getElementById('ntfEnabled').checked,
+    notifyOnLead: document.getElementById('ntfOnLead').checked,
+    notifyOnAlert: document.getElementById('ntfOnAlert').checked,
+    telegramBotToken: document.getElementById('ntfTgToken').value.trim(),
+    telegramChatId: document.getElementById('ntfTgChat').value.trim(),
+    webhookUrl: document.getElementById('ntfWebhook').value.trim(),
+  }, btnEl);
+}
+
+async function testNotifySettings(btnEl) {
+  await apiAct('test_notifications', {
+    enabled: true,
+    notifyOnLead: document.getElementById('ntfOnLead').checked,
+    notifyOnAlert: document.getElementById('ntfOnAlert').checked,
+    telegramBotToken: document.getElementById('ntfTgToken').value.trim(),
+    telegramChatId: document.getElementById('ntfTgChat').value.trim(),
+    webhookUrl: document.getElementById('ntfWebhook').value.trim(),
+  }, btnEl);
 }
 
 async function addRemoteVariant(btnEl) {
@@ -1120,6 +1399,7 @@ async function saveBehaviorAndKeywords(btnEl) {
     includeKeywords: document.getElementById('kwInc').value,
     excludeKeywords: document.getElementById('kwExc').value,
     strictKeywordOnly: document.getElementById('kwStrict').checked,
+    smartPriorityPolling: document.getElementById('bhSmartPriority').checked,
     blockMedia: document.getElementById('bhBlockMedia').checked,
   }, btnEl);
 }
