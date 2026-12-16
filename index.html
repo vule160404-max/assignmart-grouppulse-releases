@@ -246,14 +246,15 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
 
       <div class="card">
         <div class="card-hdr">
-          <h3 class="card-title">Khách đã bình luận gần đây</h3>
+          <h3 class="card-title">Bài viết & Link bình luận của mình</h3>
           <div style="display:flex;gap:6px;align-items:center">
             <span class="pill pill-blue" id="leadCntBadge">0 bài</span>
             <button class="btn-success btn-sm" onclick="downloadLeadsCsv(this)">📥 Xuất CSV</button>
           </div>
         </div>
-        <input type="text" id="leadSearch" placeholder="Tìm khách, tên nhóm, nội dung..." oninput="renderRecentLeads((STATE&&STATE.recentHistory)||[])" style="margin-bottom:8px">
+        <input type="text" id="leadSearch" placeholder="Tìm khách, tên nhóm, nội dung bài hoặc cmt..." oninput="renderRecentLeads(LOADED_LEADS || (STATE&&STATE.recentHistory)||[])" style="margin-bottom:8px">
         <div id="recentLeads" style="font-size:12.5px;color:var(--sub)">Chưa có dữ liệu.</div>
+        <button class="btn-sec btn-sm w-full" style="margin-top:8px" onclick="loadMoreLeads(this)">📋 Tải thêm lịch sử (100 bài gần nhất)</button>
       </div>
     </div>
 
@@ -871,25 +872,66 @@ function renderTerminalLogs(lines) {
   el.innerHTML = items.map((it) => `<div class="log-${esc(it.level || 'info')}">${esc(it.text)}</div>`).join('');
 }
 
+let LOADED_LEADS = null;
+
+function copyLeadLink(url) {
+  if (!url) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('✅ Đã sao chép link bình luận!')).catch(() => showToast('Link: ' + url));
+  } else {
+    showToast('Link: ' + url);
+  }
+}
+
+async function loadMoreLeads(btnEl) {
+  if (btnEl) btnEl.disabled = true;
+  try {
+    const q = (document.getElementById('leadSearch').value || '').trim();
+    const d = await apiFetch('/api/leads?limit=100&q=' + encodeURIComponent(q));
+    if (d && d.ok) {
+      LOADED_LEADS = d.items || [];
+      renderRecentLeads(LOADED_LEADS);
+      showToast(`✅ Đã tải ${LOADED_LEADS.length} bài viết & link bình luận.`);
+    }
+  } catch (e) {
+    if (e.message !== 'AUTH_REQUIRED') showToast('❌ Không tải thêm được lúc này.', true);
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
 function renderRecentLeads(rows) {
   const el = document.getElementById('recentLeads');
   const q = (document.getElementById('leadSearch').value || '').trim().toLowerCase();
+  const src = rows || [];
   const items = q
-    ? rows.filter((r) => ((r.group_name||'') + ' ' + (r.author||'') + ' ' + (r.body_preview||'')).toLowerCase().includes(q))
-    : rows;
+    ? src.filter((r) => ((r.group_name||'') + ' ' + (r.author||'') + ' ' + (r.body_preview||'') + ' ' + (r.comment_text||'')).toLowerCase().includes(q))
+    : src;
   document.getElementById('leadCntBadge').textContent = items.length + ' bài';
   if (!items.length) { el.innerHTML = 'Chưa có bài bình luận nào khớp.'; return; }
-  el.innerHTML = items.map((r) => `
-    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
-      <div style="display:flex;justify-content:space-between;gap:6px">
-        <b style="color:var(--ink)">${esc(r.group_name || 'Nhóm')}</b>
-        <span style="font-size:11px;color:var(--muted)">${esc(r.time || '')}</span>
-      </div>
-      <div style="font-size:12px;color:var(--sub);margin:2px 0">Khách: <b>${esc(r.author || 'Ẩn danh')}</b> · ${esc(r.variant_label || '')}</div>
-      <div style="font-size:12px;color:var(--muted)">${esc((r.body_preview || '').slice(0, 160))}</div>
-      ${r.post_url ? `<a href="${esc(r.post_url)}" target="_blank" style="display:inline-block;margin-top:4px;font-size:12px;color:var(--blue);font-weight:600;text-decoration:none">🔗 Mở bài viết trên Facebook →</a>` : ''}
-    </div>
-  `).join('');
+  el.innerHTML = items.map((r) => {
+    const openUrl = r.best_url || r.comment_url || r.post_url || '';
+    const isExactCmt = r.link_kind === 'comment' || (r.comment_url && r.comment_url.includes('comment_id='));
+    const isExactPost = !isExactCmt && r.link_kind === 'post';
+    const badgeHtml = isExactCmt
+      ? '<span class="pill pill-run" style="font-size:10px;padding:2px 6px">🎯 Đúng Cmt</span>'
+      : (isExactPost ? '<span class="pill pill-blue" style="font-size:10px;padding:2px 6px">📄 Đúng Bài</span>' : '<span class="pill pill-stop" style="font-size:10px;padding:2px 6px">👥 Nhóm</span>');
+    const cmtBox = r.comment_text
+      ? `<div style="margin:5px 0;padding:6px 8px;background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:6px;font-size:12px;color:var(--ink)"><b>💬 Cmt của mình (${esc(r.variant_label || 'Mẫu')}):</b> ${esc(r.comment_text.slice(0, 220))}</div>`
+      : '';
+    const openLbl = isExactCmt ? '🎯 Mở đúng Cmt của mình →' : (isExactPost ? '📄 Mở bài viết →' : '🔗 Mở nhóm FB →');
+    return `
+      <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b style="color:var(--ink);font-size:13px">${esc(r.group_name || 'Nhóm')}</b>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">${badgeHtml}<span style="font-size:11px;color:var(--muted)">${esc(r.time || '')}</span></div>
+        </div>
+        <div style="font-size:12px;color:var(--sub);margin:2px 0">Khách: <b>${esc(r.author || 'Ẩn danh')}</b>${!r.comment_text && r.variant_label ? (' · ' + esc(r.variant_label)) : ''}</div>
+        <div style="font-size:12px;color:var(--muted)">${esc((r.body_preview || '').slice(0, 160))}</div>
+        ${cmtBox}
+        ${openUrl ? `<div style="display:flex;gap:8px;align-items:center;margin-top:5px"><a href="${esc(openUrl)}" target="_blank" style="font-size:12px;color:var(--blue);font-weight:700;text-decoration:none">${openLbl}</a><button class="btn-sec btn-sm" style="min-height:26px;padding:2px 8px;font-size:11px" onclick="copyLeadLink('${esc(openUrl)}')">📋 Chép link</button></div>` : ''}
+      </div>`;
+  }).join('');
 }
 
 function renderQuestionGroups(qrows) {
