@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B162C">
-<title>AssignMart · GroupPulse Mobile</title>
+<title>AssignMart AutoFB · Mobile Remote</title>
 <style>
 :root {
   --navy: #0B162C;
@@ -174,7 +174,7 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
   <div class="brand">
     <span class="brand-badge">AM</span>
     <div>
-      <span class="brand-title">GroupPulse</span>
+      <span class="brand-title">AutoFB</span>
       <span class="brand-ver" id="hdrVer"></span>
     </div>
   </div>
@@ -742,7 +742,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     await refreshAll(true);
     await loadStreamDetail();
   } catch (err) {
-    errEl.textContent = 'Chưa kết nối được máy tính (kiểm tra máy tính đã bật GroupPulse & có mạng chưa).';
+    errEl.textContent = 'Chưa kết nối được máy tính (kiểm tra máy tính đã bật AssignMart AutoFB & có mạng chưa).';
   } finally {
     btn.disabled = false;
   }
@@ -1553,7 +1553,7 @@ async function checkRemoteUpdate(btnEl) {
 }
 
 async function applyRemoteUpdate(btnEl) {
-  if (!confirm('Tải bản cập nhật mới & tự khởi động lại GroupPulse trên máy tính?\n(Link điều khiển cố định này sẽ tự nối lại sau ~15 giây).')) return;
+  if (!confirm('Tải bản cập nhật mới & tự khởi động lại AssignMart AutoFB trên máy tính?\n(Link điều khiển cố định này sẽ tự nối lại sau ~15 giây).')) return;
   const st = document.getElementById('updStatus');
   const btn = document.getElementById('btnDoUpd');
   btn.disabled = true;
