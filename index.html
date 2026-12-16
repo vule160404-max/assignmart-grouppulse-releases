@@ -222,6 +222,7 @@ nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
           <span>Đã nhớ chống trùng: <b id="remTotal">0 bài</b></span>
         </div>
         <div id="pacingLiveBanner" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11.5px;color:#1e40af;display:none"></div>
+        <div id="licenseLiveBadge" style="margin-top:6px;padding:6px 9px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:11.5px;color:#166534;display:none"></div>
       </div>
 
       <div id="streamsList"></div>
@@ -832,6 +833,16 @@ async function refreshAll(forceLogs = false) {
           }
           ban.innerHTML = liveTxt;
         }
+      }
+    }
+    const licEl = document.getElementById('licenseLiveBadge');
+    if (licEl && d.license) {
+      if (!d.license.enabled) {
+        licEl.style.display = 'none';
+      } else {
+        licEl.style.display = 'block';
+        const expS = d.license.is_lifetime ? '♾ Vĩnh viễn' : (d.license.days_left != null ? `Còn ${d.license.days_left} ngày` : '');
+        licEl.innerHTML = `🔑 Bản quyền: <b>${esc(d.license.plan || 'PRO')}</b> · <b>${esc(expS)}</b> · Tối đa <b>${d.license.max_devices || 1} máy</b> (${d.license.max_streams || 2} TK FB/máy)`;
       }
     }
 
