@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B162C">
+<title>AssignMart · GroupPulse Mobile</title>
+<style>
+:root {
+  --navy: #0B162C;
+  --navy-card: #132240;
+  --bg: #F4F6FA;
+  --card: #FFFFFF;
+  --ink: #0F172A;
+  --sub: #475569;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --blue: #1D4ED8;
+  --blue-soft: #EFF6FF;
+  --green: #047857;
+  --green-soft: #ECFDF5;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --red: #DC2626;
+  --red-soft: #FEF2F2;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+}
+header.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--navy); color: #fff;
+  padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(11,22,44,0.18);
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-badge {
+  background: var(--blue); color: #fff; font-weight: 700; font-size: 12px;
+  padding: 3px 7px; border-radius: 6px; letter-spacing: 0.3px;
+}
+.brand-title { font-weight: 700; font-size: 15px; }
+.brand-ver { font-size: 11px; color: #94A3B8; margin-left: 4px; }
+.live-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: #CBD5E1; background: var(--navy-card);
+  padding: 4px 9px; border-radius: 99px; cursor: pointer;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
+.dot.sync { background: #F59E0B; }
+.dot.off { background: #EF4444; }
+
+.offline-banner {
+  display: none; background: var(--red-soft); color: var(--red);
+  border-bottom: 1px solid #FECACA; padding: 9px 14px; font-size: 12.5px; font-weight: 600;
+  align-items: center; justify-content: space-between; gap: 8px;
+}
+.offline-banner.show { display: flex; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px; margin-bottom: 11px;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+}
+.card-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.card-title { font-weight: 700; font-size: 15px; color: var(--ink); margin: 0; }
+.pill {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap;
+}
+.pill-run { background: var(--green-soft); color: var(--green); }
+.pill-warn { background: var(--amber-soft); color: var(--amber); }
+.pill-stop { background: #F1F5F9; color: var(--sub); }
+.pill-blue { background: var(--blue-soft); color: var(--blue); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.metric {
+  background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 9px;
+}
+.metric-lbl { font-size: 11px; color: var(--muted); }
+.metric-val { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+
+.last-log-box {
+  background: #0F172A; color: #CBD5E1; border-radius: 8px;
+  padding: 7px 9px; font-size: 11.5px; margin-bottom: 9px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  line-height: 1.38; word-break: break-word;
+}
+.last-log-box.lv-error { color: #FCA5A5; background: #2A1215; }
+.last-log-box.lv-warning { color: #FDE68A; background: #292012; }
+.last-log-box.lv-success { color: #86EFAC; }
+
+button, .btn {
+  appearance: none; border: none; border-radius: 9px;
+  min-height: 40px; padding: 8px 11px; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: opacity 0.12s, transform 0.08s; font-family: inherit;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.52; cursor: not-allowed; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-warn { background: var(--amber); color: #fff; }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-sec { background: #F1F5F9; color: var(--ink); border: 1px solid #CBD5E1; }
+.btn-sm { min-height: 35px; padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+.w-full { width: 100%; }
+
+input[type="text"], input[type="password"], input[type="number"], select, textarea {
+  width: 100%; border: 1px solid #CBD5E1; border-radius: 8px;
+  padding: 9px 10px; font-size: 14px; font-family: inherit; color: var(--ink); background: #fff;
+}
+textarea { resize: vertical; min-height: 76px; }
+label.fld { display: block; font-size: 12px; font-weight: 600; color: var(--sub); margin: 8px 0 4px; }
+.chk-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; color: var(--ink); }
+.chk-row input { width: 18px; height: 18px; accent-color: var(--blue); flex-shrink: 0; }
+
+.term {
+  background: #0F172A; color: #E2E8F0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px; line-height: 1.45; border-radius: 9px; padding: 10px;
+  max-height: 380px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+}
+.log-success { color: #4ADE80; }
+.log-warning { color: #FBBF24; }
+.log-error { color: #F87171; }
+.log-info { color: #93C5FD; }
+
+.grp-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 4px; border-bottom: 1px solid var(--border);
+}
+.grp-item:last-child { border-bottom: none; }
+.grp-info { min-width: 0; flex: 1; }
+.grp-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp-url { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+nav.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+  background: #FFFFFF; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -2px 10px rgba(15,23,42,0.05);
+}
+nav.bottom-nav button {
+  background: transparent; color: var(--muted); border-radius: 0;
+  min-height: 55px; flex-direction: column; gap: 2px; padding: 5px 2px; font-size: 10.5px; font-weight: 600;
+}
+nav.bottom-nav button.active { color: var(--blue); font-weight: 700; }
+.nav-ico { font-size: 16px; line-height: 1.1; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+#loginWrap {
+  min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.login-card { width: 100%; max-width: 360px; text-align: center; }
+.toast {
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 100;
+  background: #0F172A; color: #fff; padding: 9px 15px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  display: none; max-width: 92vw; text-align: center;
+}
+.toast.err { background: #B91C1C; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">AM</span>
+    <div>
+      <span class="brand-title">GroupPulse</span>
+      <span class="brand-ver" id="hdrVer"></span>
+    </div>
+  </div>
+  <div class="live-dot" onclick="manualRefresh()"><span class="dot" id="connDot"></span><span id="connTxt">Trực tuyến</span></div>
+</header>
+
+<div id="offlineBanner" class="offline-banner">
+  <span>⚠️ Máy tính đang tự nối lại đường truyền — chạm Thử lại hoặc chờ vài giây.</span>
+  <button class="btn-sec btn-sm" onclick="manualRefresh()">Thử lại</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="loginWrap" style="display:none">
+  <div class="card login-card">
+    <div style="font-size:17px;font-weight:700;margin-bottom:4px">Mở khóa điều khiển từ xa</div>
+    <div style="font-size:12.5px;color:var(--sub);margin-bottom:14px">Nhập Mã PIN bảo mật hiển thị ở mục <b>Điều khiển Điện thoại</b> trên máy tính của bạn.</div>
+    <form id="loginForm">
+      <div id="devIdWrap" style="display:none;margin-bottom:10px;text-align:left">
+        <label class="fld" style="margin-top:0">Mã kết nối máy tính (VD: amgp-...)</label>
+        <input type="text" id="devIdInput" placeholder="amgp-..." autocomplete="off" style="font-family:monospace">
+      </div>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Nhập Mã PIN..." autocomplete="current-password" style="text-align:center;font-size:18px;letter-spacing:3px;font-weight:700;margin-bottom:10px">
+      <button type="submit" class="btn-primary w-full" id="btnLoginSubmit">Đăng nhập bảng điều khiển</button>
+    </form>
+    <div id="loginErr" style="color:var(--red);font-size:12.5px;margin-top:9px"></div>
+  </div>
+</div>
+
+<div id="appWrap" style="display:none">
+  <div class="container">
+    <!-- VIEW 1: OVERVIEW -->
+    <div id="view-home" class="view active">
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Điều khiển tổng</h3>
+          <span class="pill pill-blue" id="sumRunning">0/0 TK chạy</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="btn-success" onclick="apiAct('start_all',{},this)">▶ Chạy tất cả</button>
+          <button class="btn-danger" onclick="apiAct('stop_all',{},this)">⏹ Dừng tất cả</button>
+        </div>
+        <div style="font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center">
+          <span>Máy tính: <b id="pcName">—</b></span>
+          <span>Đã nhớ chống trùng: <b id="remTotal">0 bài</b></span>
+        </div>
+      </div>
+
+      <div id="streamsList"></div>
+
+      <button class="btn-sec w-full" onclick="promptAddAccount(this)">➕ Thêm Tài khoản / Mảng mới</button>
+    </div>
+
+    <!-- VIEW 2: LIVE LOGS & LEADS -->
+    <div id="view-live" class="view">
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Nhật ký hoạt động trực tiếp</h3>
+          <div style="display:flex;gap:5px">
+            <button class="btn-sec btn-sm" onclick="apiAct('clear_logs',{},this)">Xóa log</button>
+            <button class="btn-primary btn-sm" onclick="manualRefresh()">Làm mới</button>
+          </div>
+        </div>
+        <select id="logFilterSel" onchange="renderTerminalLogs((STATE&&STATE.logs)||[])" style="margin-bottom:8px;padding:6px 8px;font-size:12.5px">
+          <option value="">Hiển thị: Tất cả Tài khoản</option>
+        </select>
+        <div id="termLogs" class="term">Đang tải nhật ký...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Khách đã bình luận gần đây</h3>
+          <span class="pill pill-blue" id="leadCntBadge">0 bài</span>
+        </div>
+        <input type="text" id="leadSearch" placeholder="Tìm khách, tên nhóm, nội dung..." oninput="renderRecentLeads((STATE&&STATE.recentHistory)||[])" style="margin-bottom:8px">
+        <div id="recentLeads" style="font-size:12.5px;color:var(--sub)">Chưa có dữ liệu.</div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: GROUPS & AUTO-JOIN -->
+    <div id="view-groups" class="view">
+      <div class="card">
+        <label class="fld" style="margin-top:0">Đang chọn Tài khoản:</label>
+        <select id="grpStreamSel" onchange="syncStreamSelectors('grp')"></select>
+
+        <label class="fld">Dán link nhóm Facebook để thêm & bật chạy Cmt:</label>
+        <textarea id="pasteGrpTxt" placeholder="Dán mỗi dòng 1 link group Facebook..."></textarea>
+        <div class="grid-2" style="margin-top:8px">
+          <button class="btn-success btn-sm" onclick="pasteGroups(true,this)">✓ Tích chạy riêng lô này</button>
+          <button class="btn-primary btn-sm" onclick="pasteGroups(false,this)">+ Cộng thêm vào nhóm cũ</button>
+        </div>
+        <button class="btn-sec btn-sm w-full" style="margin-top:7px" onclick="scanJoinedGroupsRemote(this)">🔍 Quét toàn bộ nhóm nick FB này đã tham gia</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Tự Join Group từ xa</h3>
+          <span class="pill pill-stop" id="joinStatePill">Đang nghỉ</span>
+        </div>
+        <textarea id="remoteJoinUrls" placeholder="Dán danh sách link nhóm cần tự động xin vào (mỗi dòng 1 link)..."></textarea>
+        <label class="fld">Câu trả lời mẫu (nếu nhóm hỏi câu hỏi kiểm duyệt):</label>
+        <input type="text" id="remoteJoinAnswer" placeholder="VD: Em xin phép tham gia nhóm để học hỏi ạ, cảm ơn Admin!">
+        <div class="grid-2" style="margin-top:8px">
+          <button class="btn-primary btn-sm" id="btnStartJoin" onclick="startRemoteJoin(this)">🚀 Bắt đầu Tự Join</button>
+          <button class="btn-danger btn-sm" id="btnStopJoin" onclick="stopRemoteJoin(this)">⏹ Dừng Join</button>
+        </div>
+        <div id="questionGroupsBox" style="margin-top:8px;font-size:12px;color:var(--sub)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title" id="grpCountHdr">Danh sách nhóm (0/0)</h3>
+          <div style="display:flex;gap:5px">
+            <button class="btn-sec btn-sm" onclick="bulkGroups(true,this)">Bật hết</button>
+            <button class="btn-sec btn-sm" onclick="bulkGroups(false,this)">Tắt hết</button>
+          </div>
+        </div>
+        <input type="text" id="grpFilter" placeholder="Tìm nhanh tên hoặc link nhóm..." oninput="renderGroupsList()" style="margin-bottom:8px">
+        <div id="groupsContainer" style="max-height:420px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: TEMPLATES, AUTO-POST & SETTINGS -->
+    <div id="view-config" class="view">
+      <div class="card">
+        <label class="fld" style="margin-top:0">Đang chỉnh cấu hình của Tài khoản:</label>
+        <select id="cfgStreamSel" onchange="syncStreamSelectors('cfg')"></select>
+      </div>
+
+      <!-- COMMENT TEMPLATES -->
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Mẫu bình luận & Phân loại</h3>
+          <div style="display:flex;gap:5px">
+            <button class="btn-sec btn-sm" onclick="addRemoteVariant(this)">+ Thêm mẫu</button>
+            <button class="btn-sec btn-sm" onclick="deleteRemoteVariant(this)">Xóa</button>
+          </div>
+        </div>
+        <select id="varSel" onchange="renderSelectedVariant()" style="margin-bottom:6px"></select>
+        <label class="chk-row"><input type="checkbox" id="varEnabled"> Bật sử dụng mẫu bình luận này</label>
+        <label class="fld">Tên gợi nhớ mẫu</label>
+        <input type="text" id="varLabel">
+        <label class="fld">Từ khóa đi kèm mẫu này (để trống = Mẫu mặc định chung)</label>
+        <input type="text" id="varMatchKw" placeholder="VD: luận văn, khóa luận, spss">
+        <label class="fld">Nội dung bình luận (hỗ trợ {author}, {group} và {A|B})</label>
+        <textarea id="varContent" rows="4"></textarea>
+        <div style="font-size:11.5px;color:var(--muted);margin:6px 0" id="varImgInfo"></div>
+        <button class="btn-success w-full" onclick="saveCurrentVariant(this)">💾 Lưu mẫu bình luận này</button>
+      </div>
+
+      <!-- SCHEDULED AUTO-POST -->
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">Hẹn giờ & Đăng bài lên nhóm</h3>
+          <button class="btn-sec btn-sm" onclick="addRemotePostJob(this)">+ Thêm lịch</button>
+        </div>
+        <label class="chk-row"><input type="checkbox" id="postSchedEnabled"> Bật bộ hẹn giờ tự động đăng bài cho TK này</label>
+        <select id="postJobSel" onchange="renderSelectedPostJob()" style="margin-bottom:6px"></select>
+        <label class="chk-row"><input type="checkbox" id="pjEnabled"> Bật chiến dịch đăng bài này</label>
+        <div class="grid-2">
+          <div>
+            <label class="fld">Tên chiến dịch</label>
+            <input type="text" id="pjTitle" placeholder="VD: Đăng sáng & chiều">
+          </div>
+          <div>
+            <label class="fld">Số nhóm / mỗi đợt</label>
+            <input type="number" id="pjBatch" min="1" max="100" value="8">
+          </div>
+          <div>
+            <label class="fld">Chế độ lịch hẹn</label>
+            <select id="pjMode">
+              <option value="daily_times">Hàng ngày (VD: 08:30, 14:00)</option>
+              <option value="interval">Định kỳ mỗi N phút (VD: 180)</option>
+              <option value="once">1 lần (YYYY-MM-DD HH:MM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld">Giờ chạy / Số phút</label>
+            <input type="text" id="pjVal" placeholder="08:30, 14:00">
+          </div>
+        </div>
+        <label class="fld">Nội dung bài đăng lên nhóm (hỗ trợ {group} và {A|B})</label>
+        <textarea id="pjContent" rows="4"></textarea>
+        <div style="font-size:11.5px;color:var(--muted);margin:6px 0" id="pjImgInfo"></div>
+        <div class="grid-2">
+          <button class="btn-primary" onclick="saveRemotePostJob(this)">💾 Lưu lịch đăng</button>
+          <button class="btn-warn" onclick="triggerRemotePostNow(this)">🚀 Đăng ngay đợt này</button>
+        </div>
+      </div>
+
+      <!-- SPEED & KEYWORD FILTERS -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">Tốc độ, Khung giờ & Bộ lọc từ khóa</h3>
+        <div class="grid-2">
+          <div>
+            <label class="fld">Số tab mở (1-20)</label>
+            <input type="number" id="bhPool" min="1" max="20">
+          </div>
+          <div>
+            <label class="fld">Độ mới bài quét (giờ)</label>
+            <input type="number" id="kwHours" min="1" max="168">
+          </div>
+          <div>
+            <label class="fld">Cmt tối đa / giờ</label>
+            <input type="number" id="bhMaxHr" min="1" max="80">
+          </div>
+          <div>
+            <label class="fld">Cmt tối đa / ngày</label>
+            <input type="number" id="bhMaxDay" min="10" max="1000">
+          </div>
+          <div>
+            <label class="fld">Nghỉ tối thiểu (giây)</label>
+            <input type="number" id="bhGapMin" min="10" max="300">
+          </div>
+          <div>
+            <label class="fld">Nghỉ tối đa (giây)</label>
+            <input type="number" id="bhGapMax" min="15" max="600">
+          </div>
+        </div>
+
+        <label class="chk-row"><input type="checkbox" id="bhHoursOn"> Giới hạn khung giờ chạy trong ngày:</label>
+        <div class="grid-2">
+          <div><input type="text" id="bhStartHr" placeholder="07:00"></div>
+          <div><input type="text" id="bhEndHr" placeholder="23:59"></div>
+        </div>
+
+        <label class="fld">Từ khóa bắt buộc (cách nhau dấu phẩy, để trống = quét mọi bài khách)</label>
+        <input type="text" id="kwInc" placeholder="VD: tiểu luận, spss, báo cáo...">
+        <label class="fld">Từ khóa loại trừ (bỏ qua bài đối thủ)</label>
+        <input type="text" id="kwExc" placeholder="VD: nhận làm, tuyển ctv...">
+
+        <label class="chk-row"><input type="checkbox" id="kwStrict"> Chỉ bình luận khi khớp từ khóa (tắt mẫu dự phòng chung)</label>
+        <label class="chk-row"><input type="checkbox" id="bhBlockMedia"> Chặn ảnh/video nặng để nhẹ RAM (tự nhả khi gửi ảnh)</label>
+
+        <button class="btn-primary w-full" style="margin-top:8px" onclick="saveBehaviorAndKeywords(this)">💾 Lưu cài đặt & bộ lọc từ khóa</button>
+      </div>
+    </div>
+
+    <!-- VIEW 5: SYSTEM & UPDATE -->
+    <div id="view-sys" class="view">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">Cập nhật phiên bản mới từ xa</h3>
+        <div id="updStatus" style="font-size:13px;color:var(--sub);margin-bottom:10px">Kiểm tra & nâng cấp bản mới trực tiếp cho máy tính từ điện thoại.</div>
+        <div id="updNotes" class="term" style="display:none;margin-bottom:10px;max-height:180px"></div>
+        <div class="grid-2">
+          <button class="btn-primary" onclick="checkRemoteUpdate(this)">Kiểm tra bản mới</button>
+          <button class="btn-success" id="btnDoUpd" disabled onclick="applyRemoteUpdate(this)">Tải về bản cập nhật</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px">Đường truyền cố định & Bảo mật</h3>
+        <div id="sysConnInfo" style="font-size:12.5px;color:var(--sub);margin-bottom:10px">Link điều khiển cố định vĩnh viễn theo Mã máy tính — tự nối lại nếu Wi-Fi chập chờn hoặc sau khi cập nhật phần mềm.</div>
+        <button class="btn-sec w-full" onclick="logoutSession()">Đăng xuất khỏi điện thoại này</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" data-tab="home" onclick="switchTab('home')"><span class="nav-ico">📊</span><span>Tổng quan</span></button>
+    <button data-tab="live" onclick="switchTab('live')"><span class="nav-ico">📋</span><span>Nhật ký</span></button>
+    <button data-tab="groups" onclick="switchTab('groups')"><span class="nav-ico">👥</span><span>Nhóm & Join</span></button>
+    <button data-tab="config" onclick="switchTab('config')"><span class="nav-ico">💬</span><span>Mẫu & Đăng</span></button>
+    <button data-tab="sys" onclick="switchTab('sys')"><span class="nav-ico">⚙️</span><span>Hệ thống</span></button>
+  </nav>
+</div>
+
+<script>
+const IS_GH_SHELL = location.hostname.endsWith('.github.io');
+const QS_PARAMS = new URLSearchParams(location.search);
+let DEVICE_ID = (QS_PARAMS.get('id') || (IS_GH_SHELL ? (localStorage.getItem('gp_last_device_id') || '') : '')).trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+if (DEVICE_ID) {
+  try { localStorage.setItem('gp_last_device_id', DEVICE_ID); } catch (e) {}
+}
+
+function getSlotCandidates() {
+  if (!DEVICE_ID) return [];
+  return [DEVICE_ID, DEVICE_ID + '-b', DEVICE_ID + '-c', DEVICE_ID + '-d'];
+}
+
+let ACTIVE_SLOT = '';
+try {
+  ACTIVE_SLOT = (DEVICE_ID && sessionStorage.getItem('gp_slot_' + DEVICE_ID)) || DEVICE_ID;
+} catch (e) {
+  ACTIVE_SLOT = DEVICE_ID;
+}
+
+function getApiBase() {
+  if (IS_GH_SHELL) {
+    const slot = ACTIVE_SLOT || DEVICE_ID;
+    return slot ? ('https://' + slot + '.loca.lt') : '';
+  }
+  return '';
+}
+
+let _discoverPromise = null;
+async function discoverActiveSlot() {
+  if (!IS_GH_SHELL || !DEVICE_ID) return false;
+  if (_discoverPromise) return _discoverPromise;
+  _discoverPromise = (async () => {
+    const cands = getSlotCandidates();
+    try {
+      const winner = await Promise.any(cands.map(async (slot) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 6500);
+        try {
+          const r = await fetch('https://' + slot + '.loca.lt/api/ping', {
+            headers: { 'Bypass-Tunnel-Reminder': 'true' },
+            credentials: 'omit',
+            signal: ctrl.signal,
+          });
+          if (!r.ok) throw new Error('HTTP_' + r.status);
+          const d = await r.json();
+          if (!d || !d.ok || (d.deviceId && d.deviceId !== DEVICE_ID)) throw new Error('MISMATCH');
+          return slot;
+        } finally {
+          clearTimeout(t);
+        }
+      }));
+      if (winner) {
+        ACTIVE_SLOT = winner;
+        try { sessionStorage.setItem('gp_slot_' + DEVICE_ID, winner); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  })();
+  try {
+    return await _discoverPromise;
+  } finally {
+    _discoverPromise = null;
+  }
+}
+
+function getTokenKey() {
+  return 'gp_tok_' + (DEVICE_ID || 'local');
+}
+
+function getSavedToken() {
+  try { return localStorage.getItem(getTokenKey()) || ''; } catch (e) { return ''; }
+}
+
+function setSavedToken(tok) {
+  try {
+    if (tok) localStorage.setItem(getTokenKey(), tok);
+    else localStorage.removeItem(getTokenKey());
+  } catch (e) {}
+}
+
+let STATE = null;
+let DETAIL = null;
+let activeTab = 'home';
+let _pollInFlight = false;
+let _actionInFlight = false;
+let _failStreak = 0;
+let _pollTimer = null;
+
+function showToast(msg, isErr = false, ms = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('err', !!isErr);
+  t.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { t.style.display = 'none'; }, ms);
+}
+
+function setConnState(mode) {
+  const dot = document.getElementById('connDot');
+  const txt = document.getElementById('connTxt');
+  const ban = document.getElementById('offlineBanner');
+  dot.classList.remove('off', 'sync');
+  if (mode === 'online') {
+    txt.textContent = 'Trực tuyến';
+    ban.classList.remove('show');
+  } else if (mode === 'sync') {
+    dot.classList.add('sync');
+    txt.textContent = 'Đang đồng bộ...';
+    ban.classList.remove('show');
+  } else {
+    dot.classList.add('off');
+    txt.textContent = 'Đang nối lại';
+    ban.classList.add('show');
+  }
+}
+
+async function apiFetch(path, opts = {}) {
+  if (IS_GH_SHELL && !DEVICE_ID) {
+    document.getElementById('appWrap').style.display = 'none';
+    document.getElementById('loginWrap').style.display = 'flex';
+    document.getElementById('devIdWrap').style.display = 'block';
+    throw new Error('AUTH_REQUIRED');
+  }
+  const tok = getSavedToken();
+  const headers = {
+    'Bypass-Tunnel-Reminder': 'true',
+    ...(opts.method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
+    ...(tok ? { 'Authorization': 'Bearer ' + tok } : {}),
+    ...(opts.headers || {}),
+  };
+  let lastErr = null;
+  const maxAttempts = IS_GH_SHELL ? 2 : 1;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs || 15000);
+    try {
+      const res = await fetch(getApiBase() + path, {
+        credentials: IS_GH_SHELL ? 'omit' : 'same-origin',
+        signal: ctrl.signal,
+        ...opts,
+        headers,
+      });
+      if (res.status === 401) {
+        setSavedToken('');
+        document.getElementById('appWrap').style.display = 'none';
+        document.getElementById('loginWrap').style.display = 'flex';
+        if (IS_GH_SHELL && !DEVICE_ID) document.getElementById('devIdWrap').style.display = 'block';
+        throw new Error('AUTH_REQUIRED');
+      }
+      if (!res.ok) {
+        if (IS_GH_SHELL && attempt === 0 && (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504)) {
+          await discoverActiveSlot();
+          continue;
+        }
+        throw new Error('HTTP_' + res.status);
+      }
+      _failStreak = 0;
+      setConnState('online');
+      return await res.json();
+    } catch (e) {
+      if (e.message === 'AUTH_REQUIRED') throw e;
+      lastErr = e;
+      if (IS_GH_SHELL && attempt === 0) {
+        await discoverActiveSlot();
+        continue;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  _failStreak += 1;
+  setConnState(_failStreak >= 3 ? 'offline' : 'sync');
+  throw lastErr || new Error('FETCH_FAILED');
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('loginErr');
+  const btn = document.getElementById('btnLoginSubmit');
+  errEl.textContent = '';
+  if (IS_GH_SHELL) {
+    const typedId = (document.getElementById('devIdInput').value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+    if (typedId) {
+      DEVICE_ID = typedId;
+      ACTIVE_SLOT = typedId;
+      try { localStorage.setItem('gp_last_device_id', DEVICE_ID); } catch (ex) {}
+    }
+    if (!DEVICE_ID) {
+      document.getElementById('devIdWrap').style.display = 'block';
+      errEl.textContent = 'Hãy nhập Mã kết nối máy tính (hiển thị cạnh mã QR trên PC).';
+      return;
+    }
+  }
+  const pin = document.getElementById('pinInput').value.trim();
+  btn.disabled = true;
+  try {
+    let r = null;
+    for (let attempt = 0; attempt < (IS_GH_SHELL ? 2 : 1); attempt++) {
+      try {
+        r = await fetch(getApiBase() + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Bypass-Tunnel-Reminder': 'true' },
+          body: JSON.stringify({ pin }),
+          credentials: IS_GH_SHELL ? 'omit' : 'same-origin',
+        });
+        if (!r.ok && IS_GH_SHELL && attempt === 0 && (r.status === 404 || r.status === 502 || r.status === 503 || r.status === 504)) {
+          await discoverActiveSlot();
+          continue;
+        }
+        break;
+      } catch (netErr) {
+        if (IS_GH_SHELL && attempt === 0) {
+          await discoverActiveSlot();
+          continue;
+        }
+        throw netErr;
+      }
+    }
+    const d = await r.json();
+    if (!d.ok) {
+      errEl.textContent = d.error || 'Sai mã PIN.';
+      return;
+    }
+    if (d.token) setSavedToken(d.token);
+    document.getElementById('pinInput').value = '';
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('appWrap').style.display = 'block';
+    _failStreak = 0;
+    await refreshAll(true);
+    await loadStreamDetail();
+  } catch (err) {
+    errEl.textContent = 'Chưa kết nối được máy tính (kiểm tra máy tính đã bật GroupPulse & có mạng chưa).';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.view').forEach((el) => el.classList.toggle('active', el.id === 'view-' + tab));
+  document.querySelectorAll('nav.bottom-nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'groups' || tab === 'config') loadStreamDetail();
+  if (tab === 'live') refreshAll(true);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function scheduleNextPoll(delayMs = 4000) {
+  clearTimeout(_pollTimer);
+  _pollTimer = setTimeout(async () => {
+    if (document.getElementById('appWrap').style.display !== 'none' && !document.hidden) {
+      await refreshAll(false);
+    }
+    scheduleNextPoll(_failStreak > 0 ? 2200 : 4000);
+  }, delayMs);
+}
+
+async function manualRefresh() {
+  _failStreak = 0;
+  setConnState('sync');
+  await refreshAll(true);
+}
+
+async function refreshAll(forceLogs = false) {
+  if (_pollInFlight || (_actionInFlight && !forceLogs)) return;
+  _pollInFlight = true;
+  try {
+    const d = await apiFetch('/api/overview');
+    STATE = d;
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('appWrap').style.display = 'block';
+    document.getElementById('hdrVer').textContent = 'v' + (d.appVersion || '');
+    document.getElementById('pcName').textContent = d.pcName || 'Windows PC';
+    document.getElementById('remTotal').textContent = (d.rememberedPosts || 0) + ' bài';
+    const runCnt = (d.streams || []).filter((s) => s.isRunning).length;
+    document.getElementById('sumRunning').textContent = `${runCnt}/${(d.streams || []).length} TK chạy`;
+
+    if (DEVICE_ID) {
+      document.getElementById('sysConnInfo').innerHTML = `Mã máy cố định: <b>${esc(DEVICE_ID)}</b>. Link này giữ nguyên vĩnh viễn kể cả khi Wi-Fi rớt rồi nối lại hoặc sau khi cập nhật phần mềm.`;
+    }
+
+    renderStreamsCards(d.streams || []);
+    populateStreamSelects(d.streams || []);
+    renderQuestionGroups(d.questionGroups || []);
+
+    if (activeTab === 'live' || forceLogs) {
+      renderTerminalLogs(d.logs || []);
+      renderRecentLeads(d.recentHistory || []);
+    }
+  } catch (e) {
+  } finally {
+    _pollInFlight = false;
+  }
+}
+
+function renderStreamsCards(streams) {
+  const box = document.getElementById('streamsList');
+  box.innerHTML = streams.map((s, idx) => {
+    const pillCls = s.isRunning ? 'pill-run' : ((s.isJoining || s.isPosting) ? 'pill-warn' : (s.isSchedulerRunning ? 'pill-blue' : 'pill-stop'));
+    const runBtn = s.isRunning
+      ? `<button class="btn-danger btn-sm" onclick="apiAct('stop_stream',{index:${idx}},this)">⏹ Dừng Cmt</button>`
+      : `<button class="btn-primary btn-sm" onclick="apiAct('start_stream',{index:${idx}},this)">▶ Chạy Cmt</button>`;
+    const visTxt = s.chromeVisible ? '🙈 Ẩn Chrome' : '👁 Hiện Chrome';
+    const lastTxt = s.lastLogText ? esc(s.lastLogText) : 'Chưa có nhật ký mới cho tài khoản này.';
+    const lastCls = 'lv-' + esc(s.lastLogLevel || 'info');
+    return `
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">${esc(s.name)}</h3>
+          <span class="pill ${pillCls}">${esc(s.stateLabel)}</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px">
+          <div class="metric"><div class="metric-lbl">Cmt hôm nay</div><div class="metric-val">${esc(s.cmtDay)}</div></div>
+          <div class="metric"><div class="metric-lbl">Giờ này</div><div class="metric-val">${esc(s.cmtHour)}</div></div>
+          <div class="metric"><div class="metric-lbl">Nhóm bật</div><div class="metric-val">${esc(s.groupsOn)}</div></div>
+          <div class="metric"><div class="metric-lbl">Đăng bài</div><div class="metric-val">${esc(s.postDay)}</div></div>
+          <div class="metric"><div class="metric-lbl">Tab Pool</div><div class="metric-val">${esc(s.pool)} tab</div></div>
+          <div class="metric"><div class="metric-lbl">Cửa sổ</div><div class="metric-val">${s.chromeVisible ? 'Đang hiện' : 'Ẩn ngầm'}</div></div>
+        </div>
+        <div class="last-log-box ${lastCls}">${lastTxt}</div>
+        <div class="grid-3" style="margin-bottom:7px">
+          ${runBtn}
+          <button class="btn-sec btn-sm" onclick="apiAct('toggle_chrome',{index:${idx}},this)">${visTxt}</button>
+          <button class="btn-sec btn-sm" onclick="apiAct('reset_counters',{index:${idx}},this)">🔄 Reset đếm</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn-sec btn-sm" onclick="apiAct('restart_chrome',{index:${idx}},this)">🔧 Làm mới Chrome</button>
+          <button class="btn-sec btn-sm" onclick="apiAct('open_login_chrome',{index:${idx}},this)">🔑 Mở Đăng nhập FB</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function populateStreamSelects(streams) {
+  for (const id of ['grpStreamSel', 'cfgStreamSel']) {
+    const sel = document.getElementById(id);
+    const prev = sel.value;
+    const sig = streams.map((s) => s.name).join('|');
+    if (sel.dataset.sig !== sig) {
+      sel.dataset.sig = sig;
+      sel.innerHTML = streams.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+      if (prev && Number(prev) < streams.length) sel.value = prev;
+    }
+  }
+  const lsel = document.getElementById('logFilterSel');
+  const lsig = streams.map((s) => s.name).join('|');
+  if (lsel.dataset.sig !== lsig) {
+    const prevL = lsel.value;
+    lsel.dataset.sig = lsig;
+    lsel.innerHTML = `<option value="">Hiển thị: Tất cả Tài khoản</option>` +
+      streams.map((s) => `<option value="${esc('[' + s.name + ']')}">Chỉ xem: ${esc(s.name)}</option>`).join('');
+    if (prevL) lsel.value = prevL;
+  }
+}
+
+function syncStreamSelectors(src) {
+  const val = document.getElementById(src === 'cfg' ? 'cfgStreamSel' : 'grpStreamSel').value;
+  document.getElementById('grpStreamSel').value = val;
+  document.getElementById('cfgStreamSel').value = val;
+  loadStreamDetail();
+}
+
+function renderTerminalLogs(lines) {
+  const el = document.getElementById('termLogs');
+  const filt = document.getElementById('logFilterSel').value || '';
+  const items = filt ? lines.filter((it) => (it.text || '').includes(filt)) : lines;
+  if (!items.length) { el.textContent = '(Chưa có nhật ký hoạt động khớp bộ lọc)'; return; }
+  el.innerHTML = items.map((it) => `<div class="log-${esc(it.level || 'info')}">${esc(it.text)}</div>`).join('');
+}
+
+function renderRecentLeads(rows) {
+  const el = document.getElementById('recentLeads');
+  const q = (document.getElementById('leadSearch').value || '').trim().toLowerCase();
+  const items = q
+    ? rows.filter((r) => ((r.group_name||'') + ' ' + (r.author||'') + ' ' + (r.body_preview||'')).toLowerCase().includes(q))
+    : rows;
+  document.getElementById('leadCntBadge').textContent = items.length + ' bài';
+  if (!items.length) { el.innerHTML = 'Chưa có bài bình luận nào khớp.'; return; }
+  el.innerHTML = items.map((r) => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;gap:6px">
+        <b style="color:var(--ink)">${esc(r.group_name || 'Nhóm')}</b>
+        <span style="font-size:11px;color:var(--muted)">${esc(r.time || '')}</span>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin:2px 0">Khách: <b>${esc(r.author || 'Ẩn danh')}</b> · ${esc(r.variant_label || '')}</div>
+      <div style="font-size:12px;color:var(--muted)">${esc((r.body_preview || '').slice(0, 160))}</div>
+      ${r.post_url ? `<a href="${esc(r.post_url)}" target="_blank" style="display:inline-block;margin-top:4px;font-size:12px;color:var(--blue);font-weight:600;text-decoration:none">🔗 Mở bài viết trên Facebook →</a>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderQuestionGroups(qrows) {
+  const box = document.getElementById('questionGroupsBox');
+  if (!box) return;
+  if (!qrows || !qrows.length) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = `<div style="font-weight:700;color:var(--amber);margin-bottom:4px">Nhóm cần trả lời câu hỏi / kiểm tra (${qrows.length}):</div>` +
+    qrows.slice(0, 15).map((q) => `
+      <div style="padding:5px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(q.name)}</b> (${esc(q.reason)})</span>
+        <a href="${esc(q.url)}" target="_blank" style="color:var(--blue);font-weight:600;white-space:nowrap;text-decoration:none">Mở FB →</a>
+      </div>
+    `).join('');
+}
+
+async function apiAct(action, params = {}, btnEl = null) {
+  if (btnEl) btnEl.disabled = true;
+  _actionInFlight = true;
+  showToast('⏳ Đang gửi lệnh tới máy tính...');
+  try {
+    let r = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        r = await apiFetch('/api/action', { method: 'POST', body: JSON.stringify({ action, ...params }) });
+        break;
+      } catch (err) {
+        if (err.message === 'AUTH_REQUIRED' || attempt === 1) throw err;
+        await new Promise((res) => setTimeout(res, 1300));
+      }
+    }
+    showToast((r.ok ? '✅ ' : '⚠️ ') + (r.message || (r.ok ? 'Đã thực hiện' : 'Không thực hiện được')), !r.ok);
+    _actionInFlight = false;
+    await refreshAll(true);
+    if (activeTab === 'groups' || activeTab === 'config') {
+      await loadStreamDetail();
+    }
+    return r;
+  } catch (e) {
+    if (e.message !== 'AUTH_REQUIRED') {
+      showToast('❌ Máy tính tạm gián đoạn mạng — hãy thử bấm lại sau 3 giây.', true, 3800);
+    }
+    return { ok: false };
+  } finally {
+    _actionInFlight = false;
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+async function promptAddAccount(btnEl) {
+  const name = prompt('Nhập tên Tài khoản / Mảng mới (mỗi TK có Chrome & nick FB độc lập):', 'TK mới');
+  if (!name || !name.trim()) return;
+  await apiAct('add_account', { name: name.trim() }, btnEl);
+}
+
+async function loadStreamDetail() {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  document.getElementById('cfgStreamSel').value = String(idx);
+  try {
+    const d = await apiFetch('/api/stream_detail?index=' + idx);
+    if (!d.ok) return;
+    DETAIL = d;
+    renderGroupsList();
+
+    const jPill = document.getElementById('joinStatePill');
+    if (d.isJoining) {
+      jPill.textContent = 'Đang chạy Join (' + (d.joinsDay || '0') + ')';
+      jPill.className = 'pill pill-warn';
+    } else {
+      jPill.textContent = 'Hôm nay: ' + (d.joinsDay || '0');
+      jPill.className = 'pill pill-stop';
+    }
+    if (d.joinConfig && !document.getElementById('remoteJoinAnswer').value) {
+      document.getElementById('remoteJoinAnswer').value = d.joinConfig.defaultAnswer || '';
+    }
+
+    const bh = d.behavior || {};
+    const kw = d.keywords || {};
+    document.getElementById('bhPool').value = bh.poolSize ?? 2;
+    document.getElementById('kwHours').value = kw.unreadWindowHours ?? 4;
+    document.getElementById('bhMaxHr').value = bh.maxCommentsPerHour ?? 15;
+    document.getElementById('bhMaxDay').value = bh.maxCommentsPerDay ?? 90;
+    document.getElementById('bhGapMin').value = bh.minGapBetweenCommentsSec ?? 35;
+    document.getElementById('bhGapMax').value = bh.maxGapBetweenCommentsSec ?? 75;
+    document.getElementById('bhHoursOn').checked = !!bh.activeHoursEnabled;
+    document.getElementById('bhStartHr').value = bh.activeHoursStart || '00:00';
+    document.getElementById('bhEndHr').value = bh.activeHoursEnd || '23:59';
+    document.getElementById('kwInc').value = (kw.includeKeywords || []).join(', ');
+    document.getElementById('kwExc').value = (kw.excludeKeywords || []).join(', ');
+    document.getElementById('kwStrict').checked = !!kw.strictKeywordOnly;
+    document.getElementById('bhBlockMedia').checked = bh.blockMedia !== false;
+
+    const vsel = document.getElementById('varSel');
+    const prevVi = vsel.value;
+    const vars = d.variants || [];
+    vsel.innerHTML = vars.map((v, i) => `<option value="${i}">${v.enabled ? '✓ ' : '— '}${esc(v.label || ('Mẫu ' + (i+1)))}</option>`).join('');
+    if (prevVi && Number(prevVi) < vars.length) vsel.value = prevVi;
+    renderSelectedVariant();
+
+    document.getElementById('postSchedEnabled').checked = !!d.postSchedulerEnabled;
+    const psel = document.getElementById('postJobSel');
+    const prevPi = psel.value;
+    const pjobs = d.postJobs || [];
+    psel.innerHTML = pjobs.map((j, i) => `<option value="${i}">${j.enabled !== false ? '✓ ' : '— '}${esc(j.title || ('Lịch đăng ' + (i+1)))}</option>`).join('');
+    if (prevPi && Number(prevPi) < pjobs.length) psel.value = prevPi;
+    renderSelectedPostJob();
+  } catch (e) {}
+}
+
+function renderGroupsList() {
+  if (!DETAIL) return;
+  const groups = DETAIL.groups || [];
+  const q = (document.getElementById('grpFilter').value || '').trim().toLowerCase();
+  const selCnt = groups.filter((g) => g.selected).length;
+  document.getElementById('grpCountHdr').textContent = `Danh sách nhóm (${selCnt}/${groups.length})`;
+  const filtered = q ? groups.filter((g) => (g.name || '').toLowerCase().includes(q) || (g.url || '').toLowerCase().includes(q)) : groups;
+  const box = document.getElementById('groupsContainer');
+  if (!filtered.length) {
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:8px 0">Không có nhóm nào khớp bộ lọc.</div>';
+    return;
+  }
+  box.innerHTML = filtered.slice(0, 250).map((g) => `
+    <div class="grp-item">
+      <div class="grp-info">
+        <div class="grp-name">${esc(g.name)}</div>
+        <div class="grp-url">${esc(g.url)}</div>
+      </div>
+      <button class="${g.selected ? 'btn-success' : 'btn-sec'} btn-sm" onclick="toggleOneGroup('${esc(g.id)}',this)">${g.selected ? '✓ Bật' : '— Tắt'}</button>
+    </div>
+  `).join('');
+}
+
+async function toggleOneGroup(gid, btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  await apiAct('toggle_group', { index: idx, group_id: gid }, btnEl);
+}
+
+async function bulkGroups(selectVal, btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  const q = (document.getElementById('grpFilter').value || '').trim();
+  await apiAct('bulk_groups', { index: idx, selected: selectVal, query: q }, btnEl);
+}
+
+async function pasteGroups(exclusive, btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  const raw = document.getElementById('pasteGrpTxt').value.trim();
+  if (!raw) { showToast('⚠️ Hãy dán ít nhất 1 link nhóm', true); return; }
+  const r = await apiAct('add_groups', { index: idx, raw_links: raw, exclusive }, btnEl);
+  if (r && r.ok) document.getElementById('pasteGrpTxt').value = '';
+}
+
+async function scanJoinedGroupsRemote(btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  await apiAct('scan_groups_remote', { index: idx }, btnEl);
+}
+
+async function startRemoteJoin(btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  const raw = document.getElementById('remoteJoinUrls').value.trim();
+  const ans = document.getElementById('remoteJoinAnswer').value.trim();
+  if (!raw) { showToast('⚠️ Hãy dán danh sách link nhóm cần Tự Join', true); return; }
+  const r = await apiAct('start_join_remote', { index: idx, raw_links: raw, defaultAnswer: ans }, btnEl);
+  if (r && r.ok) document.getElementById('remoteJoinUrls').value = '';
+}
+
+async function stopRemoteJoin(btnEl) {
+  const idx = Number(document.getElementById('grpStreamSel').value || 0);
+  await apiAct('stop_join_remote', { index: idx }, btnEl);
+}
+
+function renderSelectedVariant() {
+  if (!DETAIL || !(DETAIL.variants || []).length) return;
+  const vi = Number(document.getElementById('varSel').value || 0);
+  const v = DETAIL.variants[vi];
+  if (!v) return;
+  document.getElementById('varEnabled').checked = !!v.enabled;
+  document.getElementById('varLabel').value = v.label || '';
+  document.getElementById('varMatchKw').value = Array.isArray(v.matchKeywords) ? v.matchKeywords.join(', ') : (v.matchKeywords || '');
+  document.getElementById('varContent').value = v.content || '';
+  document.getElementById('varImgInfo').textContent = v.imagePath ? ('🖼 Đang đính kèm ảnh trên PC: ' + v.imagePath.split(/[\\/]/).pop()) : 'Chưa đính kèm ảnh (chọn file ảnh trực tiếp trên PC nếu cần).';
+}
+
+async function addRemoteVariant(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const r = await apiAct('add_variant', { index: idx }, btnEl);
+  if (r && r.ok && DETAIL && DETAIL.variants) {
+    document.getElementById('varSel').value = String(DETAIL.variants.length - 1);
+    renderSelectedVariant();
+  }
+}
+
+async function deleteRemoteVariant(btnEl) {
+  if (!DETAIL || (DETAIL.variants || []).length <= 1) {
+    showToast('⚠️ Cần giữ lại ít nhất 1 mẫu bình luận.', true);
+    return;
+  }
+  if (!confirm('Xóa mẫu bình luận đang chọn?')) return;
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const vi = Number(document.getElementById('varSel').value || 0);
+  await apiAct('delete_variant', { index: idx, variant_index: vi }, btnEl);
+}
+
+async function saveCurrentVariant(btnEl) {
+  if (!DETAIL) return;
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const vi = Number(document.getElementById('varSel').value || 0);
+  await apiAct('save_variant', {
+    index: idx,
+    variant_index: vi,
+    enabled: document.getElementById('varEnabled').checked,
+    label: document.getElementById('varLabel').value.trim(),
+    matchKeywords: document.getElementById('varMatchKw').value,
+    content: document.getElementById('varContent').value,
+  }, btnEl);
+}
+
+function renderSelectedPostJob() {
+  const jobs = (DETAIL && DETAIL.postJobs) || [];
+  if (!jobs.length) {
+    document.getElementById('pjTitle').value = '';
+    document.getElementById('pjVal').value = '';
+    document.getElementById('pjContent').value = '';
+    document.getElementById('pjImgInfo').textContent = 'Chưa có lịch đăng nào — bấm + Thêm lịch.';
+    return;
+  }
+  const pi = Number(document.getElementById('postJobSel').value || 0);
+  const j = jobs[pi] || jobs[0];
+  document.getElementById('pjEnabled').checked = j.enabled !== false;
+  document.getElementById('pjTitle').value = j.title || '';
+  document.getElementById('pjMode').value = j.scheduleMode || 'daily_times';
+  document.getElementById('pjVal').value = j.scheduleValue || '';
+  document.getElementById('pjBatch').value = j.maxGroupsPerRun ?? 8;
+  document.getElementById('pjContent').value = j.content || '';
+  const imgs = j.imagePaths || [];
+  document.getElementById('pjImgInfo').textContent = imgs.length
+    ? (`🖼 Đính kèm ${imgs.length} ảnh trên PC: ` + imgs.map((p) => p.split(/[\\/]/).pop()).slice(0, 2).join(', '))
+    : 'Chưa đính kèm ảnh bài đăng (có thể chọn ảnh trên PC).';
+}
+
+async function addRemotePostJob(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  await apiAct('add_post_job', { index: idx }, btnEl);
+}
+
+async function saveRemotePostJob(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const pi = Number(document.getElementById('postJobSel').value || 0);
+  await apiAct('save_post_job', {
+    index: idx,
+    job_index: pi,
+    postSchedulerEnabled: document.getElementById('postSchedEnabled').checked,
+    enabled: document.getElementById('pjEnabled').checked,
+    title: document.getElementById('pjTitle').value.trim(),
+    scheduleMode: document.getElementById('pjMode').value,
+    scheduleValue: document.getElementById('pjVal').value.trim(),
+    maxGroupsPerRun: Number(document.getElementById('pjBatch').value || 8),
+    content: document.getElementById('pjContent').value,
+  }, btnEl);
+}
+
+async function triggerRemotePostNow(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  const pi = Number(document.getElementById('postJobSel').value || 0);
+  await saveRemotePostJob(null);
+  await apiAct('trigger_post_now', { index: idx, job_index: pi }, btnEl);
+}
+
+async function saveBehaviorAndKeywords(btnEl) {
+  const idx = Number(document.getElementById('cfgStreamSel').value || 0);
+  await apiAct('save_settings', {
+    index: idx,
+    poolSize: Number(document.getElementById('bhPool').value || 2),
+    unreadWindowHours: Number(document.getElementById('kwHours').value || 4),
+    maxCommentsPerHour: Number(document.getElementById('bhMaxHr').value || 15),
+    maxCommentsPerDay: Number(document.getElementById('bhMaxDay').value || 90),
+    minGapBetweenCommentsSec: Number(document.getElementById('bhGapMin').value || 35),
+    maxGapBetweenCommentsSec: Number(document.getElementById('bhGapMax').value || 75),
+    activeHoursEnabled: document.getElementById('bhHoursOn').checked,
+    activeHoursStart: document.getElementById('bhStartHr').value.trim() || '00:00',
+    activeHoursEnd: document.getElementById('bhEndHr').value.trim() || '23:59',
+    includeKeywords: document.getElementById('kwInc').value,
+    excludeKeywords: document.getElementById('kwExc').value,
+    strictKeywordOnly: document.getElementById('kwStrict').checked,
+    blockMedia: document.getElementById('bhBlockMedia').checked,
+  }, btnEl);
+}
+
+async function checkRemoteUpdate(btnEl) {
+  const st = document.getElementById('updStatus');
+  const notes = document.getElementById('updNotes');
+  const btn = document.getElementById('btnDoUpd');
+  st.textContent = 'Đang kiểm tra phiên bản mới từ máy chủ...';
+  btn.disabled = true;
+  if (btnEl) btnEl.disabled = true;
+  try {
+    const r = await apiFetch('/api/action', { method: 'POST', body: JSON.stringify({ action: 'check_update' }) });
+    if (!r.ok) {
+      st.textContent = r.error || 'Không kiểm tra được bản mới.';
+      return;
+    }
+    if (r.notes) { notes.style.display = 'block'; notes.textContent = r.notes; }
+    if (r.has_exe_update) {
+      st.innerHTML = `<b style="color:var(--green)">Có phiên bản mới v${esc(r.remote_version)}</b> (hiện tại v${esc(r.current_version)}). Bấm <b>Tải về bản cập nhật</b> để nâng cấp từ xa!`;
+      btn.disabled = false;
+    } else {
+      st.innerHTML = `<b style="color:var(--blue)">Máy tính đang ở phiên bản mới nhất (v${esc(r.current_version)}).</b>`;
+      btn.disabled = true;
+    }
+  } catch (e) {
+    st.textContent = 'Không kết nối được máy tính để kiểm tra.';
+  } finally {
+    if (btnEl) btnEl.disabled = false;
+  }
+}
+
+async function applyRemoteUpdate(btnEl) {
+  if (!confirm('Tải bản cập nhật mới & tự khởi động lại GroupPulse trên máy tính?\n(Link điều khiển cố định này sẽ tự nối lại sau ~15 giây).')) return;
+  const st = document.getElementById('updStatus');
+  const btn = document.getElementById('btnDoUpd');
+  btn.disabled = true;
+  st.textContent = '⏳ Máy tính đang tải bản cập nhật mới và kiểm tra SHA-256...';
+  try {
+    const r = await apiFetch('/api/action', { method: 'POST', body: JSON.stringify({ action: 'apply_update_remote' }), timeoutMs: 120000 });
+    st.textContent = r.message || (r.ok ? 'Đang khởi động lại tool — giữ nguyên trang này để tự kết nối lại!' : 'Lỗi cập nhật.');
+  } catch (e) {
+    st.textContent = 'Lỗi kết nối trong khi tải bản cập nhật.';
+  }
+}
+
+async function logoutSession() {
+  try {
+    await fetch(getApiBase() + '/api/logout', { method: 'POST', headers: { 'Bypass-Tunnel-Reminder': 'true' }, credentials: IS_GH_SHELL ? 'omit' : 'same-origin' });
+  } catch (e) {}
+  setSavedToken('');
+  location.reload();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.getElementById('appWrap').style.display !== 'none') {
+    refreshAll(false);
+  }
+});
+
+(async () => {
+  if (IS_GH_SHELL && !DEVICE_ID) {
+    document.getElementById('loginWrap').style.display = 'flex';
+    document.getElementById('devIdWrap').style.display = 'block';
+  } else {
+    await refreshAll(true);
+  }
+  scheduleNextPoll(4000);
+})();
+</script>
+</body>
+</html>
